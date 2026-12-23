@@ -6,21 +6,18 @@ VENDOR="$ROOT/Vendor"
 DEST="$VENDOR/AltStore-Upstream"
 
 echo "DTech Sideload — upstream setup"
-echo "This downloads the official AltStore source and its required submodules."
-echo "It does not bypass Apple's signing rules or automatically sign/install apps."
+echo "Downloads the official AltStore source and required submodules."
 
 if ! command -v git >/dev/null 2>&1; then
   echo "ERROR: Git is missing. Install Xcode Command Line Tools first."
   exit 1
 fi
-
 if ! xcode-select -p >/dev/null 2>&1; then
   echo "ERROR: Xcode is not configured. Install Xcode and open it once."
   exit 1
 fi
 
 mkdir -p "$VENDOR"
-
 if [ -d "$DEST/.git" ]; then
   echo "Updating existing upstream checkout..."
   git -C "$DEST" fetch --all --tags
@@ -33,9 +30,11 @@ fi
 
 git -C "$DEST" submodule update --init --recursive
 
+echo "Applying DTech display branding..."
+"$ROOT/scripts/brand-upstream.command"
+
 echo
-echo "Upstream source is ready at:"
-echo "$DEST"
-echo
-echo "Opening the upstream Xcode workspace..."
+echo "Upstream workspace:"
+echo "$DEST/AltStore.xcworkspace"
+echo "Opening Xcode workspace..."
 open "$DEST/AltStore.xcworkspace"
