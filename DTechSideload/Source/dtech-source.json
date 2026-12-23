@@ -1,0 +1,11 @@
+{
+  "name": "DTech Store",
+  "subtitle": "Официальный каталог DTech Sideload",
+  "description": "Каталог приложений DTech. Добавляйте сюда только приложения, на распространение которых у вас есть права.",
+  "iconURL": "https://raw.githubusercontent.com/dtastanov-eng/Dtech-/dtech-sideload-foundation/DTechSideload/Assets/dtech-store-icon.png",
+  "headerURL": "",
+  "website": "https://github.com/dtastanov-eng/Dtech-",
+  "tintColor": "#5C7CFF",
+  "featuredApps": [],
+  "apps": []
+}
