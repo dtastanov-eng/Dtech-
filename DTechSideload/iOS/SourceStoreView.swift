@@ -61,6 +61,7 @@ final class DTechSourceStore: ObservableObject {
     }
 }
 
+@available(iOS 17.0, *)
 struct SourceStoreView: View {
     @Environment(\.openURL) private var openURL
     @StateObject private var store = DTechSourceStore()
@@ -154,5 +155,10 @@ struct SourceStoreView: View {
             .toolbarColorScheme(.dark, for: .navigationBar)
         }
         .preferredColorScheme(.dark)
+        .task {
+            if store.source == nil && !store.isLoading {
+                await store.load(from: sourceURL)
+            }
+        }
     }
 }
