@@ -19,19 +19,19 @@ fi
 
 mkdir -p "$VENDOR"
 if [ -d "$DEST/.git" ]; then
-  echo "Refreshing generated upstream checkout from the official marketplace branch..."
-  git -C "$DEST" fetch origin marketplace
-  git -C "$DEST" checkout marketplace
-  git -C "$DEST" reset --hard origin/marketplace
+  echo "Refreshing generated upstream checkout from the official free-signing-compatible main branch..."
+  git -C "$DEST" fetch origin main
+  git -C "$DEST" checkout -B main origin/main
+  git -C "$DEST" reset --hard origin/main
 else
   echo "Cloning official AltStore source..."
-  git clone --branch marketplace --recurse-submodules https://github.com/altstoreio/AltStore.git "$DEST"
+  git clone --branch main --recurse-submodules https://github.com/altstoreio/AltStore.git "$DEST"
 fi
 
 git -C "$DEST" submodule update --init --recursive
 
 echo "Applying DTech display branding..."
-"$ROOT/scripts/brand-upstream.command"
+bash "$ROOT/scripts/brand-upstream.command"
 bash "$ROOT/scripts/integrate-dtech-ui.command"
 bash "$ROOT/scripts/verify-install-engine.command"
 
