@@ -1,0 +1,44 @@
+name: DTech Sideload CI
+
+on:
+  push:
+    branches:
+      - dtech-sideload-foundation
+    paths:
+      - "DTechSideload/**"
+      - ".github/workflows/dtech-sideload-ci.yml"
+  pull_request:
+    branches:
+      - dtech-sideload-foundation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upstream-build:
+    name: Validate upstream AltStore builds
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Check out DTech branch
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          xcode-select -p
+          xcodebuild -version
+
+      - name: Fetch official AltStore source and submodules
+        run: |
+          mkdir -p DTechSideload/Vendor
+          git clone --branch marketplace --recurse-submodules \
+            https://github.com/altstoreio/AltStore.git \
+            DTechSideload/Vendor/AltStore-Upstream
+          git -C DTechSideload/Vendor/AltStore-Upstream submodule update --init --recursive
+
+      - name: Apply display-name branding
+        run: bash DTechSideload/scripts/brand-upstream.command
+
+      - name: Validate unsigned iOS and macOS builds
+        run: bash DTechSideload/scripts/verify-build.command
