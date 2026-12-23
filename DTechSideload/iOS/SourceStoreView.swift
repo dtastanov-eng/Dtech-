@@ -62,6 +62,7 @@ final class DTechSourceStore: ObservableObject {
 }
 
 @available(iOS 17.0, *)
+@MainActor
 struct SourceStoreView: View {
     @StateObject private var store = DTechSourceStore()
     @State private var sourceURL = "https://raw.githubusercontent.com/dtastanov-eng/Dtech-/dtech-sideload-foundation/DTechSideload/Source/dtech-source.json"
