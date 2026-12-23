@@ -53,4 +53,4 @@ AltStore is licensed under AGPL-3.0 and dependencies retain their own licenses. 
 
 ## Verification status
 
-The catalog Install action is connected at source level to the upstream `altstore://install` importer. No signed DTech IPA, signed Mac installer, or successful physical-device installation has been produced or verified in this branch yet. GitHub Actions can validate source/build compatibility only; a real installation still requires a Mac, Xcode signing team, Apple account, and a physical iPhone.
+The DTech Store tab and its Install action are wired into the upstream iOS target by the preparation script. No signed DTech IPA, signed Mac installer, or successful physical-device installation has been produced or verified in this branch yet. GitHub Actions can validate source/build compatibility only; a real installation still requires a Mac, Xcode signing team, Apple account, and a physical iPhone.
