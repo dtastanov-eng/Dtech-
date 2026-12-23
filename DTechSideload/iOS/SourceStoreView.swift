@@ -63,7 +63,6 @@ final class DTechSourceStore: ObservableObject {
 
 @available(iOS 17.0, *)
 struct SourceStoreView: View {
-    @Environment(\.openURL) private var openURL
     @StateObject private var store = DTechSourceStore()
     @State private var sourceURL = "https://raw.githubusercontent.com/dtastanov-eng/Dtech-/dtech-sideload-foundation/DTechSideload/Source/dtech-source.json"
     
@@ -113,15 +112,11 @@ struct SourceStoreView: View {
                                                 Text("Version \(version.version)")
                                                 Spacer()
                                                 Button {
-                                                    var components = URLComponents()
-                                                    components.scheme = "altstore"
-                                                    components.host = "install"
-                                                    components.queryItems = [
-                                                        URLQueryItem(name: "url", value: version.downloadURL.absoluteString)
-                                                    ]
-                                                    if let installURL = components.url {
-                                                        openURL(installURL)
-                                                    }
+                                                    NotificationCenter.default.post(
+                                                        name: AppDelegate.importAppDeepLinkNotification,
+                                                        object: nil,
+                                                        userInfo: [AppDelegate.importAppDeepLinkURLKey: version.downloadURL]
+                                                    )
                                                 } label: {
                                                     Label("Установить", systemImage: "arrow.down.to.line")
                                                         .font(.caption.weight(.semibold))
@@ -130,7 +125,7 @@ struct SourceStoreView: View {
                                                 .tint(DTechBrand.accent)
                                             }
                                             .font(.caption)
-                                            Text("Передаёт IPA в DTech Sideload (движок AltStore). Для подписи и установки должен быть запущен AltServer на Mac.")
+                                            Text("Передаёт IPA напрямую в нативный импортёр DTech Sideload. Для подписи и установки должен быть запущен AltServer на Mac.")
                                                 .font(.caption2)
                                                 .foregroundStyle(.secondary)
                                         }
