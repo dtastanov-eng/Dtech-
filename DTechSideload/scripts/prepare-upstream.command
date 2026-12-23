@@ -32,7 +32,7 @@ git -C "$DEST" submodule update --init --recursive
 
 echo "Applying DTech display branding..."
 "$ROOT/scripts/brand-upstream.command"
-"$ROOT/scripts/verify-install-engine.command"
+bash "$ROOT/scripts/verify-install-engine.command"
 
 echo
 echo "Upstream workspace:"
