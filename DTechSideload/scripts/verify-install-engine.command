@@ -25,11 +25,13 @@ grep -q 'importAppDeepLinkNotification' "$IOS_DELEGATE" || fail "IPA import noti
 grep -q 'sideloadApp(at:' "$IOS_MY_APPS" || fail "Native IPA sideload handler was not found."
 grep -q 'BEGIN DTECH SIDeload UI' "$IOS_TABS" || fail "DTech Store tab was not integrated into the iOS app target."
 grep -q 'SourceStoreView()' "$IOS_TABS" || fail "DTech Store tab root view was not found."
+grep -q 'AppDelegate.importAppDeepLinkNotification' "$IOS_TABS" || fail "DTech Store Install action is not connected to the native IPA importer."
 grep -q '<string>altstore</string>' "$IOS_PLIST" || fail "altstore URL scheme is missing."
 grep -q '_altserver._tcp' "$IOS_PLIST" || fail "AltServer Bonjour discovery declaration is missing."
 
 echo "PASS: DTech Store tab is embedded in the native AltStore iOS target."
-echo "PASS: DTech install bridge can hand IPA URLs to the upstream AltStore importer."
+echo "PASS: DTech Store Install action posts the native IPA import notification."
+echo "PASS: DTech install bridge reaches the upstream AltStore importer."
 echo "PASS: upstream AltStore contains the IPA sideload workflow."
 echo "PASS: AltServer source and Bonjour discovery configuration are present."
 echo
