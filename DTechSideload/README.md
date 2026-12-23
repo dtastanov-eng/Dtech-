@@ -14,7 +14,7 @@ DTech Sideload is a branded derivative/fork workflow built around the upstream A
 
 ## Important architecture decision
 
-The real installation engine is the upstream AltStore iOS target plus AltServer on macOS. The upstream iOS app already contains the Apple account/signing workflow, local-network server discovery, app management, and background refresh implementation. AltServer performs the device installation. The current DTech SwiftUI views are separate files and are **not connected to the upstream Xcode targets**. Do not treat those views as a working installer yet.
+The real installation engine is the upstream AltStore iOS target plus AltServer on macOS. The upstream iOS app already contains the Apple account/signing workflow, local-network server discovery, app management, and background refresh implementation. AltServer performs the device installation. The current DTech SwiftUI views are separate files and are **not connected to the upstream Xcode targets**. The catalog view's Install button now hands an IPA URL to the separately installed upstream iOS app through its existing `altstore://install` deep link. This is a real bridge into the native importer, but it does not mean the standalone SwiftUI app itself contains the signing engine. Do not treat the standalone views as a replacement for the upstream AltStore target.
 
 The upstream app is UIKit/storyboard based with some SwiftUI hosting. A safe integration must be done inside that existing application lifecycle and data model. Simply adding a new SwiftUI screen or importing a framework does not connect it to the signing/install pipeline.
 
@@ -29,6 +29,7 @@ The upstream app uses bundle identifiers, app groups, URL schemes, entitlements,
 3. In Xcode, choose your Apple Development team for the upstream AltStore and required companion targets.
 4. For direct Xcode launch, follow the upstream README's instructions for `ALTDeviceID` and `ALTServerID`.
 5. Run `DTechSideload/scripts/verify-build.command`.
+6. Run `DTechSideload/scripts/verify-install-engine.command` (also run automatically by the preparation script).
 
 The build script verifies that the expected upstream schemes exist, then attempts unsigned Debug builds. Unsigned builds do not create an installable signed IPA/DMG and do not prove physical-device installation.
 
@@ -52,4 +53,4 @@ AltStore is licensed under AGPL-3.0 and dependencies retain their own licenses. 
 
 ## Verification status
 
-No signed DTech IPA, signed Mac installer, or successful physical-device installation has been produced or verified in this branch yet. GitHub Actions can validate source/build compatibility only; a real installation still requires a Mac, Xcode signing team, Apple account, and a physical iPhone.
+The catalog Install action is connected at source level to the upstream `altstore://install` importer. No signed DTech IPA, signed Mac installer, or successful physical-device installation has been produced or verified in this branch yet. GitHub Actions can validate source/build compatibility only; a real installation still requires a Mac, Xcode signing team, Apple account, and a physical iPhone.
