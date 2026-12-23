@@ -1,49 +1,57 @@
 # DTech Sideload
 
-DTech Sideload is a planned macOS + iOS companion for managing user-provided IPA packages.
+DTech Sideload is a macOS + iOS sideloading project using the official AltStore/AltServer implementation as the upstream installation engine, with DTech-owned catalog and UI work.
 
-## Current status
+## Current repository status
 
-This branch contains the initial source foundation only. It is **not yet a working IPA installer** and has not been built or tested on a Mac/iPhone.
+This branch now includes:
+- DTech SwiftUI starter screens for macOS and iOS.
+- An iOS AltStore-compatible source catalog reader (HTTPS JSON source, app list, version and IPA download links).
+- A macOS setup script that downloads the official AltStore source and its submodules into `Vendor/AltStore-Upstream`.
+- Shared DTech visual tokens.
 
-## Product direction
+**It is not yet a complete DTech-branded IPA installer.** The source catalog can browse and open IPA download links, but it does not install IPA files. Device pairing, signing, installation, wireless refresh, and branded Xcode target integration still need implementation and physical-device testing.
 
-- macOS companion: device pairing, signing workflow, installation transport and diagnostics.
-- iOS companion: app library, IPA/source browsing and update status.
-- Shared design language and app metadata models.
-- No paid APIs or subscriptions in the initial development phase.
+## Connect the real upstream installation engine
 
-## Important iOS constraints
+On your Mac:
+1. Download this repository branch as a ZIP and extract it, or clone it with Git.
+2. Open `DTechSideload/scripts/prepare-upstream.command` in Finder. If macOS blocks it, right-click → Open.
+3. The script clones the official `altstoreio/AltStore` `marketplace` branch, initializes all Git submodules (including AltSign), and opens `AltStore.xcworkspace` in Xcode.
+4. In Xcode, inspect the upstream schemes and signing settings before building. Use your own Apple Developer team and bundle identifiers.
 
-iOS does not allow an ordinary third-party app to install arbitrary apps silently. Installation and signing must use Apple-supported mechanisms and valid signing credentials. Free Apple developer signing has limits and expires; DTech cannot remove those platform restrictions.
+The script does not copy or silently rebrand upstream binaries. The upstream project and dependencies retain their original licenses and notices.
 
-## Architecture decision
+## Upstream architecture
 
-Do not implement signing from scratch. Evaluate and integrate the appropriate upstream components:
-- AltSign for signing-related functionality, subject to its current API and license.
-- AltServer-compatible macOS communication/installation workflow where permitted.
-- Keep JIT support optional; it is not required for basic IPA installation.
+AltStore's documented design uses:
+- AltStore (iOS) for app browsing, signing workflow and app management.
+- AltServer (macOS) for device installation and refresh transport.
+- AltKit for shared communication.
+- AltSign for signing-related Apple account operations.
 
-Before copying or adapting upstream code, preserve its license and notices. This repository currently contains no copied AltStore/AltServer source.
+AltSign alone is not an installer. JIT support is optional and is not required for ordinary IPA installation.
 
-## Build status / next milestones
+## Apple platform constraints
 
-1. Create and verify native Xcode projects for macOS and iOS.
-2. Add device discovery and pairing diagnostics.
-3. Integrate the signing and installation workflow.
-4. Add IPA import, app metadata and update management.
-5. Test on a physical iPhone and supported macOS versions.
+An ordinary iOS app cannot silently install arbitrary IPA files. Installation must go through supported Apple mechanisms and valid signing credentials. Free signing has restrictions and provisioning expires. DTech cannot remove Apple's limits or promise unlimited free sideloading.
 
 ## Requirements
 
-- Mac with a current compatible Xcode.
-- Physical iPhone and a data-capable cable for initial pairing.
-- Apple signing credentials appropriate to the chosen installation workflow.
+- Mac with Xcode installed and opened at least once.
+- Git (included with Xcode Command Line Tools).
+- Internet connection to fetch upstream code and submodules.
+- iPhone and a data-capable cable for initial device setup.
+- Apple signing credentials appropriate to the selected workflow.
 
-## Repository layout
+## License
 
-- `Shared/`: common models and design tokens.
-- `macOS/`: Mac companion app source.
-- `iOS/`: iPhone app source.
+The upstream AltStore repository is AGPL-3.0 and contains dependencies with their own licenses. Review and preserve all notices before distributing a modified build. DTech-specific starter files in this repository do not replace upstream license obligations.
 
-The current source files are starting points, not a complete installable product.
+## Roadmap
+
+1. Confirm upstream workspace builds on the target Mac.
+2. Create DTech-branded iOS and macOS targets based on the upstream targets.
+3. Integrate the DTech catalog into the real AltStore app-management flow.
+4. Verify USB pairing and IPA installation on a physical iPhone.
+5. Verify Wi-Fi refresh and update behavior.
