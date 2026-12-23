@@ -1,18 +1,14 @@
 # DTech Sideload — real IPA installation path
 
-This branch uses the upstream AltStore/AltServer installation engine. The DTech catalog UI now sends an IPA download URL into that native engine using the URL format already handled by upstream AltStore:
-
-`altstore://install?url=<percent-encoded-HTTPS-IPA-URL>`
-
-The upstream iOS app handles the `install` URL, forwards the URL to its My Apps import workflow, signs the IPA with the user's Apple development account, and sends it to AltServer. AltServer performs installation through Apple's supported device synchronization services.
+This branch uses the upstream AltStore/AltServer installation engine. The DTech catalog UI is injected into the upstream iOS target as a native tab. Its Install button posts the exact import notification consumed by upstream `MyAppsViewController`, passing the direct HTTPS IPA URL. The native My Apps workflow then signs the IPA with the user's Apple development account and sends it to AltServer. External `altstore://install?url=...` links remain supported by the upstream app as well. AltServer performs installation through Apple's supported device synchronization services.
 
 ## Required components
 
 1. **DTech Sideload iOS (upstream AltStore target)** — the actual iOS installer/signing UI and engine.
 2. **DTech Sideload Mac (upstream AltServer target)** — the companion that must be running on the Mac.
-3. **DTech catalog UI** — when built as a separate DTech UI target, its Install button hands the HTTPS IPA URL to the installed upstream app through the `altstore` URL scheme.
+3. **DTech Store tab** — the preparation script embeds this SwiftUI view into the upstream AltStore target on iOS 17 and later. Its Install button hands the IPA URL directly to the existing native My Apps importer.
 
-The independent SwiftUI demo app files in `iOS/` and `macOS/` are not currently members of the upstream Xcode project. The upstream AltStore target is the working installation engine; do not build the standalone SwiftUI demo as if it replaces that engine.
+The standalone app entry points in `iOS/DTechiOSApp.swift` and `macOS/DTechMacApp.swift` are not used by the upstream workspace. The setup script embeds the catalog view into the real iOS target; the real signing/install engine remains upstream AltStore + AltServer.
 
 ## Build and first install
 
@@ -21,7 +17,7 @@ The independent SwiftUI demo app files in `iOS/` and `macOS/` are not currently 
 3. Select your Apple Development Team for the AltStore and AltServer targets and any required companion targets.
 4. Connect the iPhone by USB, trust the Mac, and run the upstream **AltStore** scheme to install the iOS app. The branding script sets its displayed name to **DTech Sideload** but deliberately keeps the upstream `altstore` URL scheme and internal identifiers.
 5. Run the upstream **AltServer** scheme on the Mac. Keep it running and allow local-network access.
-6. On iPhone, import an IPA into DTech Sideload using the native My Apps/import workflow, or use a catalog Install button that opens the `altstore://install` URL.
+6. On iPhone, open the DTech Store tab and tap Install, or use the native My Apps/import workflow for an IPA file.
 7. For catalog installations, the IPA URL must be a direct HTTPS download URL. The source must use AltStore-compatible metadata; the IPA must be a valid iOS app package.
 
 ## Network and refresh
