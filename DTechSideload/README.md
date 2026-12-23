@@ -6,7 +6,7 @@ DTech Sideload is a branded derivative/fork workflow built around the upstream A
 
 - DTech SwiftUI screen source files for iOS and macOS.
 - An empty DTech catalog JSON file.
-- A script to clone the official AltStore `marketplace` branch and its submodules.
+- A script to clone the official AltStore `main` branch and its submodules.
 - A branding script that changes the displayed names while preserving upstream identifiers.
 - An unsigned build-verification script.
 - A GitHub Actions workflow that will attempt unsigned iOS and macOS builds on a macOS runner.
@@ -14,13 +14,13 @@ DTech Sideload is a branded derivative/fork workflow built around the upstream A
 
 ## Important architecture decision
 
-The real installation engine is the upstream AltStore iOS target plus AltServer on macOS. The upstream iOS app already contains the Apple account/signing workflow, local-network server discovery, app management, and background refresh implementation. AltServer performs the device installation. The current DTech SwiftUI views are separate files and are **not connected to the upstream Xcode targets**. The catalog view's Install button now hands an IPA URL to the separately installed upstream iOS app through its existing `altstore://install` deep link. This is a real bridge into the native importer, but it does not mean the standalone SwiftUI app itself contains the signing engine. Do not treat the standalone views as a replacement for the upstream AltStore target.
+The real installation engine is the upstream AltStore iOS target plus AltServer on macOS. The upstream iOS app already contains the Apple account/signing workflow, local-network server discovery, app management, and background refresh implementation. AltServer performs the device installation. The current DTech SwiftUI views are separate files and are **not connected to the upstream Xcode targets**. The preparation script injects the DTech Store into the upstream iOS tab bar. Its Install button posts the native import notification consumed by the upstream My Apps importer. The standalone SwiftUI app itself does not contain the signing engine. Do not treat the standalone views as a replacement for the upstream AltStore target.
 
-The upstream app is UIKit/storyboard based with some SwiftUI hosting. A safe integration must be done inside that existing application lifecycle and data model. Simply adding a new SwiftUI screen or importing a framework does not connect it to the signing/install pipeline.
+The upstream app is UIKit/storyboard based with some SwiftUI hosting. The integration script adds the DTech Store view to that existing target and connects its Install action to the native IPA importer.
 
 ## Do not casually change bundle identifiers
 
-The upstream app uses bundle identifiers, app groups, URL schemes, entitlements, Bonjour service names, and server/device identifiers as part of its pairing and signing behavior. This branch currently changes only `CFBundleDisplayName` to `DTech Sideload`. It intentionally preserves upstream identifiers. A complete identifier migration requires auditing and changing every dependent target, entitlement, shared group, URL scheme, and server-side expectation together; a global text replacement is unsafe.
+The upstream app uses bundle identifiers, app groups, URL schemes, entitlements, Bonjour service names, and server/device identifiers as part of its pairing and signing behavior. This branch currently changes only `CFBundleDisplayName` to `DTech Sideload`. The setup uses the classic AltStore `main` branch rather than the Marketplace branch, avoiding the Marketplace-only entitlement that caused the free Personal Team signing error. It intentionally preserves upstream identifiers. A complete identifier migration requires auditing and changing every dependent target, entitlement, shared group, URL scheme, and server-side expectation together; a global text replacement is unsafe.
 
 ## Prepare and build on Mac
 
