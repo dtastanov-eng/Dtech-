@@ -63,7 +63,7 @@ final class DTechSourceStore: ObservableObject {
 
 struct SourceStoreView: View {
     @StateObject private var store = DTechSourceStore()
-    @State private var sourceURL = "https://"
+    @State private var sourceURL = "https://raw.githubusercontent.com/dtastanov-eng/Dtech-/dtech-sideload-foundation/DTechSideload/Source/dtech-source.json"
     
     var body: some View {
         NavigationStack {
@@ -110,10 +110,13 @@ struct SourceStoreView: View {
                                             HStack {
                                                 Text("Version \(version.version)")
                                                 Spacer()
-                                                Link("Download IPA", destination: version.downloadURL)
+                                                Link("Open IPA link", destination: version.downloadURL)
                                                     .font(.caption.weight(.semibold))
                                             }
                                             .font(.caption)
+                                            Text("Открытие ссылки не устанавливает приложение. Установка появится после подключения интерфейса к AltStore.")
+                                                .font(.caption2)
+                                                .foregroundStyle(.secondary)
                                         }
                                     }
                                     .padding(.vertical, 5)
