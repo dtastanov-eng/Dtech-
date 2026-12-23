@@ -62,6 +62,7 @@ final class DTechSourceStore: ObservableObject {
 }
 
 struct SourceStoreView: View {
+    @Environment(\.openURL) private var openURL
     @StateObject private var store = DTechSourceStore()
     @State private var sourceURL = "https://raw.githubusercontent.com/dtastanov-eng/Dtech-/dtech-sideload-foundation/DTechSideload/Source/dtech-source.json"
     
@@ -110,11 +111,25 @@ struct SourceStoreView: View {
                                             HStack {
                                                 Text("Version \(version.version)")
                                                 Spacer()
-                                                Link("Open IPA link", destination: version.downloadURL)
-                                                    .font(.caption.weight(.semibold))
+                                                Button {
+                                                    var components = URLComponents()
+                                                    components.scheme = "altstore"
+                                                    components.host = "install"
+                                                    components.queryItems = [
+                                                        URLQueryItem(name: "url", value: version.downloadURL.absoluteString)
+                                                    ]
+                                                    if let installURL = components.url {
+                                                        openURL(installURL)
+                                                    }
+                                                } label: {
+                                                    Label("Установить", systemImage: "arrow.down.to.line")
+                                                        .font(.caption.weight(.semibold))
+                                                }
+                                                .buttonStyle(.borderedProminent)
+                                                .tint(DTechBrand.accent)
                                             }
                                             .font(.caption)
-                                            Text("Открытие ссылки не устанавливает приложение. Установка появится после подключения интерфейса к AltStore.")
+                                            Text("Передаёт IPA в DTech Sideload (движок AltStore). Для подписи и установки должен быть запущен AltServer на Mac.")
                                                 .font(.caption2)
                                                 .foregroundStyle(.secondary)
                                         }
