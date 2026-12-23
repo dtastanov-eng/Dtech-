@@ -1,6 +1,6 @@
 # DTech Sideload — real IPA installation path
 
-This branch uses the upstream AltStore/AltServer installation engine. The DTech catalog UI is injected into the upstream iOS target as a native tab. Its Install button posts the exact import notification consumed by upstream `MyAppsViewController`, passing the direct HTTPS IPA URL. The native My Apps workflow then signs the IPA with the user's Apple development account and sends it to AltServer. External `altstore://install?url=...` links remain supported by the upstream app as well. AltServer performs installation through Apple's supported device synchronization services.
+This branch uses the classic upstream AltStore `main` branch and AltServer installation engine (not the Marketplace branch). This avoids the Marketplace entitlement that is unavailable to a free Personal Team. The DTech catalog UI is injected into the upstream iOS target as a native tab. Its Install button posts the exact import notification consumed by upstream `MyAppsViewController`, passing the direct HTTPS IPA URL. The native My Apps workflow then signs the IPA with the user's Apple development account and sends it to AltServer. External `altstore://install?url=...` links remain supported by the upstream app as well. AltServer performs installation through Apple's supported device synchronization services.
 
 ## Required components
 
@@ -26,7 +26,7 @@ For Wi-Fi installs and refreshes, pair/sync the iPhone with the Mac in Finder an
 
 ## Important limits
 
-- A valid Apple signing identity/provisioning profile is required.
+- A valid Apple signing identity/provisioning profile is required. A free Apple ID can be used with Xcode Personal Team signing, subject to Apple's free-signing limits.
 - Free developer signing has Apple-imposed validity and app-count limits.
 - A normal iOS app cannot silently install arbitrary IPA files without the supported signing and companion workflow.
 - This source-level bridge does not prove a signed build or a successful physical-device install. Those still need to be tested on the user's Mac and iPhone.
