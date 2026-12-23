@@ -19,10 +19,10 @@ fi
 
 mkdir -p "$VENDOR"
 if [ -d "$DEST/.git" ]; then
-  echo "Updating existing upstream checkout..."
-  git -C "$DEST" fetch --all --tags
+  echo "Refreshing generated upstream checkout from the official marketplace branch..."
+  git -C "$DEST" fetch origin marketplace
   git -C "$DEST" checkout marketplace
-  git -C "$DEST" pull --ff-only origin marketplace
+  git -C "$DEST" reset --hard origin/marketplace
 else
   echo "Cloning official AltStore source..."
   git clone --branch marketplace --recurse-submodules https://github.com/altstoreio/AltStore.git "$DEST"
