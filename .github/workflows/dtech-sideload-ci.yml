@@ -32,7 +32,7 @@ jobs:
       - name: Fetch official AltStore source and submodules
         run: |
           mkdir -p DTechSideload/Vendor
-          git clone --branch marketplace --recurse-submodules \
+          git clone --branch main --recurse-submodules \
             https://github.com/altstoreio/AltStore.git \
             DTechSideload/Vendor/AltStore-Upstream
           git -C DTechSideload/Vendor/AltStore-Upstream submodule update --init --recursive
