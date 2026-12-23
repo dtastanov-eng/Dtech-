@@ -1,28 +1,32 @@
-# DTech Sideload
+# DTech Sideload — V1.00.0
 
-DTech Sideload — проект для macOS + iOS. Цель: собственный интерфейс DTech поверх проверенного механизма AltStore/AltServer.
+Цель проекта — собственный бренд и каталог DTech поверх проверенного механизма установки AltStore/AltServer.
 
-## Что уже подготовлено в этой ветке
-- Отдельные SwiftUI-экраны DTech для iOS и macOS.
-- Чтение AltStore-compatible HTTPS JSON sources и показ каталога приложений.
-- Базовые экраны библиотеки IPA на Mac и каталога на iPhone.
-- Скрипт получения официального upstream AltStore с submodules.
+## Что подготовлено в репозитории
+- Тёмные SwiftUI-экраны DTech для iOS и macOS.
+- Экран источников с загрузкой HTTPS JSON.
+- Каталог DTech Store в формате AltStore source: `Source/dtech-source.json`.
+- Экран импорта IPA на Mac (выбор файлов; это ещё не подпись и не установка).
+- Скрипт получения официального AltStore upstream с подмодулями.
+- Отдельная ветка проекта; корневая версия сайта в `main` не затрагивается.
 
-## Важно о текущем статусе
-Это **не готовый IPA installer**. UI и каталог — самостоятельные части. Реальная установка, подпись, pairing и Wi‑Fi refresh должны быть подключены к upstream AltStore/AltServer targets и проверены на физическом iPhone. Нельзя обещать установку произвольных IPA только средствами обычного iOS-приложения.
+## Каталог DTech
+URL источника для добавления в AltStore:
+`https://raw.githubusercontent.com/dtastanov-eng/Dtech-/dtech-sideload-foundation/DTechSideload/Source/dtech-source.json`
 
-## Следующий этап интеграции
-1. Сначала собрать оригинальные схемы AltStore/AltServer в Xcode.
-2. Создать DTech targets на основе соответствующих upstream targets, сохранив build phases, entitlements, frameworks, submodules и license notices.
-3. Подключить SwiftUI-экраны DTech к iOS target и macOS UI к AltServer companion target.
-4. Перенести поток установки/обновления IPA на существующий AltStore app-management pipeline, не реализовывать подпись заново.
-5. Проверить USB pairing, подпись и установку на реальном iPhone; затем Wi‑Fi refresh.
+Сейчас список `apps` пустой. В него добавляются только реальные приложения, на распространение которых есть разрешение, с корректными bundle ID, версиями и прямыми HTTPS ссылками на IPA.
+
+## Как работает установка
+Реальный механизм должен оставаться в upstream AltStore + AltServer: AltStore управляет загрузкой/обновлением и подписью, AltServer на Mac выполняет установку на устройство и помогает с обновлением по Wi‑Fi. Это не просто набор SwiftUI-экранов. См. архитектуру и сборку в [официальном README AltStore](https://github.com/altstoreio/AltStore).
+
+## Текущий статус интеграции
+SwiftUI-экраны в `iOS/` и `macOS/` — исходники интерфейса, но пока не включены в upstream Xcode targets. Экран импорта IPA не подписывает и не устанавливает файл. Рабочая подпись/установка обеспечивается upstream AltStore/AltServer, а не этими экранами. Поэтому репозиторий пока нельзя честно назвать готовым самостоятельным DTech installer.
 
 ## Ограничения Apple
-Обычное iOS-приложение не может бесшумно устанавливать произвольные IPA. Нужны поддерживаемый Apple механизм, подпись и provisioning. Бесплатная подпись имеет ограничения и срок действия. DTech не может отменить эти правила.
+Обычное iOS-приложение не может бесшумно устанавливать произвольные IPA. Нужны подпись, provisioning и поддерживаемый Apple способ установки. Бесплатная подпись ограничена правилами Apple и сроком действия. DTech не может снять эти ограничения.
 
 ## Лицензии
-Upstream AltStore — AGPL-3.0; зависимости имеют собственные лицензии. При распространении производной сборки необходимо сохранить уведомления и выполнить условия соответствующих лицензий.
+Upstream AltStore распространяется по AGPL-3.0; сторонние зависимости сохраняют собственные лицензии. При распространении производной сборки необходимо выполнить условия лицензий и сохранить уведомления.
 
-## Запуск upstream
-На Mac запусти `scripts/prepare-upstream.command` из этой папки. Скрипт скачивает официальный исходный проект и открывает workspace. DTech Swift-файлы пока являются отдельными исходниками и не подключены автоматически к upstream Xcode targets.
+## Подготовка upstream
+Запусти `scripts/prepare-upstream.command` на Mac. Он получает официальный проект и открывает workspace. Для полноценного DTech-branded приложения необходимо интегрировать каталог и UI в Xcode targets, сохранить все entitlements/build phases и проверить установку на физическом iPhone.
