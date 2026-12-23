@@ -18,7 +18,7 @@ fi
 echo "Checking available schemes..."
 SCHEMES_JSON="$(xcodebuild -list -json -workspace "$WORKSPACE")"
 printf '%s\n' "$SCHEMES_JSON"
-SCHEMES="$(printf '%s' "$SCHEMES_JSON" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("\\n".join(d.get("workspace",{}).get("schemes",[])))')"
+SCHEMES="$(printf '%s' "$SCHEMES_JSON" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("\n".join(d.get("workspace",{}).get("schemes",[])))')"
 
 require_scheme() {
   local required="$1"
