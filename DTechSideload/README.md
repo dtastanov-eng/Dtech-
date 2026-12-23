@@ -1,32 +1,36 @@
 # DTech Sideload — V1.00.0
 
-Цель проекта — собственный бренд и каталог DTech поверх проверенного механизма установки AltStore/AltServer.
+DTech Sideload is being built as a branded derivative of the real AltStore + AltServer sideloading engine, not as a fake IPA installer.
 
-## Что подготовлено в репозитории
-- Тёмные SwiftUI-экраны DTech для iOS и macOS.
-- Экран источников с загрузкой HTTPS JSON.
-- Каталог DTech Store в формате AltStore source: `Source/dtech-source.json`.
-- Экран импорта IPA на Mac (выбор файлов; это ещё не подпись и не установка).
-- Скрипт получения официального AltStore upstream с подмодулями.
-- Отдельная ветка проекта; корневая версия сайта в `main` не затрагивается.
+## What is in this branch
+- DTech iOS/macOS SwiftUI interface source files.
+- DTech Store source catalog JSON (currently empty; no third-party apps are bundled).
+- Upstream setup script that downloads AltStore and its submodules.
+- Branding script that changes the displayed names of the iPhone and Mac apps to **DTech Sideload**.
+- Build verification script for unsigned iOS and macOS builds.
+- The repository's existing website on `main` is untouched.
 
-## Каталог DTech
-URL источника для добавления в AltStore:
+## Quick setup on Mac
+1. Open this branch and download/clone the repository.
+2. Run `DTechSideload/scripts/prepare-upstream.command`.
+3. In Xcode, select your Apple Development team for the AltStore and required companion targets.
+4. For running AltStore directly from Xcode, follow the upstream README's device setup instructions (including ALTDeviceID where applicable).
+5. Run `DTechSideload/scripts/verify-build.command` to validate unsigned iOS and Mac builds. This is a build check, not an installation test.
+
+## Actual installation engine
+The operational engine is upstream AltStore + AltServer. AltStore handles app download/update and signing workflow; AltServer on macOS performs device installation and supports refresh over the local network. DTech's independent SwiftUI screens are not yet wired into those engine targets, so they are not presented as the working installer UI. The branding script deliberately preserves bundle IDs, app groups, URL schemes, entitlements, and Bonjour service identifiers to avoid breaking pairing and signing.
+
+## DTech source catalog
+Hosted JSON:
 `https://raw.githubusercontent.com/dtastanov-eng/Dtech-/dtech-sideload-foundation/DTechSideload/Source/dtech-source.json`
 
-Сейчас список `apps` пустой. В него добавляются только реальные приложения, на распространение которых есть разрешение, с корректными bundle ID, версиями и прямыми HTTPS ссылками на IPA.
+The catalog is empty until apps with distribution permission and valid metadata/direct HTTPS IPA links are added. The source schema must be checked against the exact upstream version before publishing app listings.
 
-## Как работает установка
-Реальный механизм должен оставаться в upstream AltStore + AltServer: AltStore управляет загрузкой/обновлением и подписью, AltServer на Mac выполняет установку на устройство и помогает с обновлением по Wi‑Fi. Это не просто набор SwiftUI-экранов. См. архитектуру и сборку в [официальном README AltStore](https://github.com/altstoreio/AltStore).
+## Apple platform limits
+A normal iOS app cannot silently install arbitrary IPA files. Installation requires Apple's signing/provisioning and a supported installation path. Free developer signing has Apple-imposed limits and expiry. DTech cannot remove those restrictions.
 
-## Текущий статус интеграции
-SwiftUI-экраны в `iOS/` и `macOS/` — исходники интерфейса, но пока не включены в upstream Xcode targets. Экран импорта IPA не подписывает и не устанавливает файл. Рабочая подпись/установка обеспечивается upstream AltStore/AltServer, а не этими экранами. Поэтому репозиторий пока нельзя честно назвать готовым самостоятельным DTech installer.
+## Licensing
+AltStore is licensed under AGPL-3.0; dependencies retain their own licenses. Preserve required notices and comply with the applicable licenses when modifying or distributing builds.
 
-## Ограничения Apple
-Обычное iOS-приложение не может бесшумно устанавливать произвольные IPA. Нужны подпись, provisioning и поддерживаемый Apple способ установки. Бесплатная подпись ограничена правилами Apple и сроком действия. DTech не может снять эти ограничения.
-
-## Лицензии
-Upstream AltStore распространяется по AGPL-3.0; сторонние зависимости сохраняют собственные лицензии. При распространении производной сборки необходимо выполнить условия лицензий и сохранить уведомления.
-
-## Подготовка upstream
-Запусти `scripts/prepare-upstream.command` на Mac. Он получает официальный проект и открывает workspace. Для полноценного DTech-branded приложения необходимо интегрировать каталог и UI в Xcode targets, сохранить все entitlements/build phases и проверить установку на физическом iPhone.
+## Important status
+The scripts and display-name patch are prepared in this repository, but no signed DTech IPA/DMG or physical-device installation has been produced or verified from this chat. The custom SwiftUI screens are still separate source files, not integrated into the upstream Xcode targets.
