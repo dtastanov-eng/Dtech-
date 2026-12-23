@@ -40,5 +40,10 @@ jobs:
       - name: Apply display-name branding
         run: bash DTechSideload/scripts/brand-upstream.command
 
+      - name: Integrate DTech Store into native iOS target
+        run: |
+          bash DTechSideload/scripts/integrate-dtech-ui.command
+          bash DTechSideload/scripts/verify-install-engine.command
+
       - name: Validate unsigned iOS and macOS builds
         run: bash DTechSideload/scripts/verify-build.command
